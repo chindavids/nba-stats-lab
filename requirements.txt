@@ -1,0 +1,12 @@
+httpx
+SQLAlchemy
+pandas
+numpy<2.0.0
+pyarrow
+python-dotenv
+rich
+tenacity
+scikit-learn
+xgboost
+scipy
+streamlit

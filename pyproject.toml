@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nba_stats_lab"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "httpx",
+    "SQLAlchemy",
+    "pandas",
+    "numpy<2.0.0",
+    "pyarrow",
+    "python-dotenv",
+    "rich",
+    "tenacity",
+    "scikit-learn",
+    "xgboost",
+    "scipy",
+    "streamlit",
+]
+
+[project.scripts]
+nba-stats-lab = "nba_stats_lab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
