@@ -86,6 +86,8 @@ def main():
     prd.add_argument("--stat", "-s", type=str, default="pts")
     prd.add_argument("--lines", type=str, default=None)
     prd.add_argument("--top-n", type=int, default=25)
+    prd.add_argument("--min-minutes", type=float, default=15.0)
+    prd.add_argument("--min-games", type=int, default=5)
 
     bkt = sub.add_parser("backtest", help="Run chronological test-set audit")
     bkt.add_argument("--stat", "-s", type=str, default="pts")
@@ -102,7 +104,7 @@ def main():
     elif args.command == "train":
         train_models(args.stat, args.start, args.end, args.recency_half_life)
     elif args.command == "predict":
-        predict_slate(args.date, args.stat, args.lines, args.top_n)
+        predict_slate(args.date, args.stat, args.lines, args.top_n, args.min_minutes, args.min_games)
     elif args.command == "backtest":
         run_backtest(args.stat)
     elif args.command == "ingest":

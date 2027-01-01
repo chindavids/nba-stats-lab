@@ -31,6 +31,8 @@ def predict_slate(
     stat: str = "pts",
     lines_csv: Optional[str] = None,
     top_n: int = 25,
+    min_minutes: float = 15.0,
+    min_games: int = 5,
 ) -> pd.DataFrame:
     date_str = target_date or datetime.date.today().strftime("%Y%m%d")
     meta_path = MODELS_DIR / f"nba_{stat}_meta.json"
@@ -57,7 +59,8 @@ def predict_slate(
     sigmas = predict_sigma(meta, preds)
 
     df["projected"] = np.round(preds, 2)
-    df["line"] = df[f"{stat}_season_mean"]
+    raw_col = f"{stat}_raw_mean"
+    df["line"] = df[raw_col] if raw_col in df.columns else df[f"{stat}_season_mean"]
     df["source"] = "season_avg"
 
     if lines_csv and Path(lines_csv).exists():
@@ -69,6 +72,17 @@ def predict_slate(
             df = df.merge(lines_df[["name_key", "line"]].rename(columns={"line": "market_line"}), on="name_key", how="inner")
             df["line"] = df["market_line"].astype(float)
             df["source"] = "market"
+            preds = df["projected"].to_numpy(dtype=np.float64)
+            sigmas = predict_sigma(meta, preds)
+    else:
+        # Filter out deep-bench / low-sample players whose averages are noisy or unoffered on Pick6
+        eligible = (df["pred_min"] >= min_minutes) & (df[f"{stat}_season_games"] >= min_games)
+        df = df[eligible].copy()
+        if df.empty:
+            console.print(f"[yellow]No rotation players matched min_minutes>={min_minutes} on {date_str}.[/yellow]")
+            return pd.DataFrame()
+        preds = df["projected"].to_numpy(dtype=np.float64)
+        sigmas = predict_sigma(meta, preds)
 
     df["p_over"] = [
         round(

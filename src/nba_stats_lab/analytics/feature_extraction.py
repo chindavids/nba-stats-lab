@@ -398,6 +398,7 @@ def build_feature_matrix(
                 homes = p_entry["is_home"][:p_end]
 
                 s_mean = shrink_mean(float(vals.sum()), p_end, prior_mean, k_s)
+                raw_mean = float(vals.mean())
                 s_std = shrink_mean(
                     float(np.std(vals)) * p_end if p_end >= 2 else 0.0,
                     p_end if p_end >= 2 else 0.0,
@@ -424,6 +425,7 @@ def build_feature_matrix(
                 over_avg_l20 = float((vals[-20:] >= s_mean).mean())
             else:
                 s_mean = l5 = l10 = l20 = ha_split = prior_mean
+                raw_mean = prior_mean
                 s_std = prior_std
                 pm_season = pm_l10 = prior_pm
                 over_avg_l20 = 0.5
@@ -459,6 +461,7 @@ def build_feature_matrix(
                     )
 
             rec[f"{st}_season_mean"] = round(s_mean, 4)
+            rec[f"{st}_raw_mean"] = round(raw_mean, 4)
             rec[f"{st}_season_games"] = int(p_end)
             rec[f"{st}_season_std"] = round(s_std, 4)
             rec[f"{st}_l5_mean"] = round(l5, 4)
